@@ -1,0 +1,38 @@
+if [[ "$1" == "--help" || "$1" == "--usage" ]]; then
+    echo "Использование: userhome [-f file] [username]"
+    exit 0
+fi
+
+FILE="/etc/passwd"
+USER_NAME=$(whoami)
+
+if [[ "$1" == "-f" ]]; then
+    if [[ -z "$2" || $# -gt 3 ]]; then
+        echo "Использование: userhome [-f file] [username]" >&2
+        exit 1
+    fi
+    FILE="$2"
+    if [[ -n "$3" ]]; then
+        USER_NAME="$3"
+    fi
+elif [[ $# -gt 1 ]]; then
+    echo "Использование: userhome [-f file] [username]" >&2
+    exit 1
+elif [[ -n "$1" ]]; then
+    USER_NAME="$1"
+fi
+
+if [[ ! -f "$FILE" ]]; then
+    echo "Ошибка: файл $FILE не найден" >&2
+    exit 2
+fi
+
+LINE=$(grep "^$USER_NAME:" "$FILE")
+
+if [[ -z "$LINE" ]]; then
+    echo "Ошибка: пользователь $USER_NAME не найден" >&2
+    exit 1
+fi
+
+echo "$LINE" | cut -d':' -f6
+exit 0
