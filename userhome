@@ -1,3 +1,4 @@
+#!/bin/bash
 if [[ "$1" == "--help" || "$1" == "--usage" ]]; then
     echo "Использование: userhome [-f file] [username]"
     exit 0
