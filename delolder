@@ -1,0 +1,78 @@
+#!/bin/bash
+
+usage() {
+    echo "Использование: $0 [-v] [-d] N [--] dirs..." >&2
+    exit 1
+}
+
+verbose=0
+dry_run=0
+args=()
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --)
+            shift
+            while [[ $# -gt 0 ]]; do
+                args+=("$1")
+                shift
+            done
+            break
+            ;;
+        -v)
+            verbose=1
+            shift
+            ;;
+        -d)
+            dry_run=1
+            shift
+            ;;
+        -vd|-dv)
+            verbose=1
+            dry_run=1
+            shift
+            ;;
+        -*)
+            echo "Ошибка: неизвестная опция '$1'" >&2
+            usage
+            ;;
+        *)
+            args+=("$1")
+            shift
+            ;;
+    esac
+done
+
+if [[ ${#args[@]} -lt 2 ]]; then
+    echo "Ошибка: недостаточно аргументов." >&2
+    usage
+fi
+
+days="${args}"
+
+if ! [[ "$days" =~ ^[0-9]+$ ]]; then
+    echo "Ошибка: количество дней '$days' должно быть целым положительным числом." >&2
+    usage
+fi
+
+dirs=("${args[@]:1}")
+
+for d in "${dirs[@]}"; do
+    if [[ ! -d "$d" ]]; then
+        echo "Ошибка: каталог '$d' не существует." >&2
+        exit 1
+    fi
+done
+
+find_actions=()
+
+if [[ $dry_run -eq 1 ]]; then
+    find_actions=(-print)
+else
+    if [[ $verbose -eq 1 ]]; then
+        find_actions+=(-print)
+    fi
+    find_actions+=(-delete)
+fi
+
+find "${dirs[@]}" -type f -mtime +"$days" "${find_actions[@]}"
